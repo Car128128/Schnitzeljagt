@@ -1,0 +1,5 @@
+# Schnitzeljagd-Kompass
+
+QR-Code scannen → Pfeil und Meter zur nächsten Station (GPS + Kompass, läuft im Browser).
+
+App: https://car128128.github.io/Schnitzeljagt/
