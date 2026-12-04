@@ -4,7 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Schnitzeljagd-Kompass</title>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Schnitzeljagd">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#e8f3fb">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Schnitzeljagd</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Inter:wght@400;600&display=swap">
 <style>
@@ -25,8 +32,33 @@ button{font:inherit;cursor:pointer}
 .btn.sec{background:var(--card);color:var(--ink);border:2px solid var(--line);font-size:1rem;padding:10px 18px}
 .btn:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 
-/* ---------- Navigator ---------- */
-#nav{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding-block:20px}
+/* ---------- Spiel-Bildschirme ---------- */
+html,body{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+input,textarea{-webkit-user-select:text;user-select:text}
+.screen{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;padding-block:24px;position:relative}
+.btn.huge{font-size:clamp(2rem,7vw,3rem);padding:20px 56px;box-shadow:0 8px 0 #c2410c;transition:transform .08s}
+.btn.huge:active{transform:translateY(5px);box-shadow:0 3px 0 #c2410c}
+.say{font-size:clamp(2rem,7vw,3.2rem);line-height:1.1;max-width:18ch}
+.homeArt{width:min(52vw,36vh,300px);height:auto}
+.homeNeedle{transform-origin:100px 104px;animation:wobble 3s ease-in-out infinite}
+@keyframes wobble{0%,100%{transform:rotate(-18deg)}50%{transform:rotate(22deg)}}
+.homeTitle{font-size:clamp(3rem,12vw,5.5rem);line-height:1;color:var(--ink)}
+.gear{position:absolute;right:0;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:6px;background:none;border:0;color:var(--muted);font-size:1rem;padding:10px}
+.gear svg{width:22px;height:22px}
+.homeBtn{position:absolute;left:0;top:calc(8px + env(safe-area-inset-top,0px));width:48px;height:48px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--muted);font-size:1.5rem;line-height:1}
+.seekArt{width:min(48vw,34vh,280px);height:auto;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.dots{display:flex;gap:18px}
+.dots span{width:22px;height:22px;border-radius:50%;border:3px solid var(--ink)}
+.dots span.on{background:var(--ink)}
+.pad{display:grid;grid-template-columns:repeat(3,76px);gap:14px}
+.pad button{width:76px;height:76px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--ink);font-family:var(--display);font-weight:800;font-size:2rem}
+.pad button:active{background:var(--line)}
+.warnBox{background:#fff4e5;color:#9a3412;border-radius:14px;padding:10px 16px;max-width:34rem;margin:0;font-size:1.05rem}
+.party{font-size:clamp(5rem,22vw,9rem);line-height:1}
+#liveBox{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%}
+.topBar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){.homeNeedle,.seekArt{animation:none}}
 .stationTag{font-family:var(--display);font-weight:600;font-size:1.2rem;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
 .hint{background:var(--card);border-radius:18px;padding:14px 20px;max-width:34rem;font-size:1.25rem;line-height:1.4;box-shadow:0 2px 0 var(--line)}
 .hint:empty{display:none}
@@ -41,9 +73,8 @@ button{font:inherit;cursor:pointer}
 .chip.warm{color:#c2410c;font-weight:600}.chip.cold{color:#1d4ed8;font-weight:600}
 .arrived{color:var(--good)}
 .err{color:#b91c1c;max-width:34rem}
-.camFab{position:fixed;right:calc(20px + env(safe-area-inset-right,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px));width:76px;height:76px;border-radius:50%;border:0;background:var(--ink);color:#fff;display:grid;place-items:center;box-shadow:0 6px 18px rgba(20,48,74,.35)}
-.camFab svg{width:38px;height:38px}
-#arrivedBox{display:flex;flex-direction:column;align-items:center;gap:10px}
+.camFab{position:fixed;right:calc(20px + env(safe-area-inset-right,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px));width:96px;height:96px;border-radius:50%;border:0;background:var(--ink);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 6px 18px rgba(20,48,74,.35);font-family:var(--display);font-weight:800;font-size:.95rem;line-height:1}
+.camFab svg{width:42px;height:42px}
 .arrivedBadge{width:min(55vw,40vh,300px);aspect-ratio:1;border-radius:50%;background:var(--good);color:#fff;display:grid;place-items:center;font-size:min(30vw,20vh,160px);font-weight:800;line-height:1}
 .arrivedTxt{font-size:clamp(2.6rem,10vw,4.5rem);color:var(--good);font-weight:800}
 #nextBtn{font-size:1.8rem;padding:18px 40px;margin-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
@@ -93,18 +124,61 @@ textarea{resize:vertical;min-height:2.6rem}
 </head>
 <body>
 
-<!-- =================== NAVIGATOR (QR-Code wurde gescannt) =================== -->
-<main id="nav" hidden>
+<!-- =================== STARTSEITE =================== -->
+<section id="home" class="screen" hidden>
+  <svg class="homeArt" viewBox="0 0 200 200" aria-hidden="true">
+    <circle cx="100" cy="100" r="92" fill="var(--card)" stroke="var(--line)" stroke-width="10"/>
+    <text x="100" y="40" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="26" fill="var(--muted)">N</text>
+    <g class="homeNeedle"><path d="M100 30 L128 104 L100 92 L72 104 Z" fill="var(--arrow)"/><path d="M100 170 L128 104 L100 116 L72 104 Z" fill="var(--line)"/></g>
+    <circle cx="100" cy="104" r="9" fill="var(--ink)"/>
+  </svg>
+  <h1 class="homeTitle">Schnitzeljagd</h1>
+  <button class="btn huge" id="goBtn">Let's fetz!</button>
+  <button class="btn sec" id="resumeBtn" hidden></button>
+  <button class="gear" id="setBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zm7.4-2.4.1-1.1-.1-1.1 2.1-1.6-2-3.5-2.5 1a8 8 0 0 0-1.9-1.1L14.7 3h-4l-.4 2.7a8 8 0 0 0-1.9 1.1l-2.5-1-2 3.5 2.1 1.6-.1 1.1.1 1.1-2.1 1.6 2 3.5 2.5-1c.6.5 1.2.8 1.9 1.1l.4 2.7h4l.4-2.7c.7-.3 1.3-.6 1.9-1.1l2.5 1 2-3.5z" fill="currentColor"/></svg>Einstellungen</button>
+</section>
+
+<!-- =================== PIN =================== -->
+<section id="pin" class="screen" hidden>
+  <h2 class="say">Einstellungen</h2>
+  <p class="lead" style="text-align:center">Nur für Erwachsene: Passwort eingeben</p>
+  <div class="dots" id="pinDots" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+  <p class="err" id="pinMsg" aria-live="polite"></p>
+  <div class="pad" id="pad">
+    <button>1</button><button>2</button><button>3</button>
+    <button>4</button><button>5</button><button>6</button>
+    <button>7</button><button>8</button><button>9</button>
+    <button data-k="back" aria-label="Zurück zur Startseite">✕</button><button>0</button><button data-k="del" aria-label="Löschen">⌫</button>
+  </div>
+</section>
+
+<!-- =================== SUCHEN (Start-Code) =================== -->
+<section id="seek" class="screen" hidden>
+  <button class="homeBtn" data-home aria-label="Zur Startseite">⌂</button>
+  <svg class="seekArt" viewBox="0 0 200 200" aria-hidden="true">
+    <rect x="34" y="34" width="110" height="110" rx="14" fill="var(--card)" stroke="var(--ink)" stroke-width="8"/>
+    <rect x="52" y="52" width="28" height="28" fill="var(--ink)"/><rect x="98" y="52" width="28" height="28" fill="var(--ink)"/><rect x="52" y="98" width="28" height="28" fill="var(--ink)"/><rect x="100" y="100" width="12" height="12" fill="var(--ink)"/><rect x="116" y="114" width="10" height="10" fill="var(--ink)"/>
+    <circle cx="138" cy="138" r="34" fill="none" stroke="var(--arrow)" stroke-width="12"/>
+    <path d="M162 162 L188 188" stroke="var(--arrow)" stroke-width="16" stroke-linecap="round"/>
+  </svg>
+  <h2 class="say" id="seekSay">Such den QR-Code „Start“!</h2>
+  <button class="btn huge" id="seekScan">Scannen</button>
+  <p class="err" id="seekMsg" hidden></p>
+</section>
+
+<!-- =================== UNTERWEGS (Pfeil) =================== -->
+<main id="nav" class="screen" hidden>
+  <button class="homeBtn" data-home aria-label="Zur Startseite">⌂</button>
   <div class="stationTag" id="navTag"></div>
   <h2 class="big" id="navTitle" style="font-size:2rem"></h2>
   <div class="hint" id="navHint"></div>
 
-  <div id="startBox">
-    <button class="btn" id="startBtn">Los geht's!</button>
-    <p class="lead" style="margin-top:12px">Das iPad fragt gleich nach Standort und Bewegung. Bitte beides erlauben.</p>
+  <div id="startBox" hidden>
+    <button class="btn huge" id="startBtn">Los geht's!</button>
+    <p class="lead" style="margin-top:12px">Das Gerät fragt gleich nach Standort und Bewegung. Bitte beides erlauben.</p>
   </div>
 
-  <div id="liveBox" hidden style="display:flex;flex-direction:column;align-items:center;gap:14px;width:100%">
+  <div id="liveBox" hidden>
     <div class="dial" aria-hidden="true">
       <div class="ring"></div>
       <span class="northMark" id="northMark" hidden>N</span>
@@ -113,20 +187,33 @@ textarea{resize:vertical;min-height:2.6rem}
     <div class="dist" id="dist" aria-live="polite">…</div>
     <div class="meta">
       <span class="chip" id="trend" hidden></span>
-      <span class="chip" id="acc">Suche GPS…</span>
+      <span class="chip" id="acc">Suche Standort…</span>
     </div>
-    <p class="err" id="compassNote" hidden>Kein Kompass verfügbar: Der Pfeil zeigt die Richtung auf einer Karte mit Norden oben. iPad so drehen, dass „N“ nach Norden zeigt.</p>
-  </div>
-  <div id="arrivedBox" hidden>
-    <div class="arrivedBadge" aria-hidden="true">✓</div>
-    <div class="big arrivedTxt">Angekommen!</div>
+    <p class="warnBox" id="weakGps" hidden></p>
+    <p class="err" id="compassNote" hidden>Kein Kompass: Der Pfeil zeigt die Richtung mit Norden oben. Gerät so drehen, dass „N“ nach Norden zeigt.</p>
   </div>
   <p class="err" id="navErr" hidden></p>
-  <button class="btn" id="nextBtn" hidden>Weiter geht's</button>
   <button class="camFab" id="camBtn" hidden aria-label="QR-Code scannen">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12.5" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+    <span id="camLbl">Ziel 1</span>
   </button>
 </main>
+
+<!-- =================== GEFUNDEN =================== -->
+<section id="found" class="screen" hidden>
+  <div class="arrivedBadge" aria-hidden="true">✓</div>
+  <div class="big arrivedTxt">Gefunden!</div>
+  <div class="stationTag" id="foundTag"></div>
+  <button class="btn huge" id="nextBtn">Weiter geht's</button>
+</section>
+
+<!-- =================== GESCHAFFT =================== -->
+<section id="goal" class="screen" hidden>
+  <div class="party" aria-hidden="true">🎉</div>
+  <h2 class="say" style="font-size:clamp(2.6rem,10vw,4.5rem)">Geschafft!</h2>
+  <div class="hint" id="finaleTxt"></div>
+  <button class="btn sec" data-home>Zur Startseite</button>
+</section>
 
 <div id="scanner" hidden>
   <video id="scanVideo" playsinline muted></video>
@@ -138,8 +225,11 @@ textarea{resize:vertical;min-height:2.6rem}
 <!-- =================== EDITOR (für Eltern) =================== -->
 <div id="editor" hidden>
   <header style="display:flex;flex-direction:column;gap:8px">
-    <h1>Schnitzeljagd-Kompass</h1>
-    <p class="lead">Stationen eintragen, QR-Codes drucken, an den Stationen verstecken. Jeder QR-Code zeigt auf dem iPad einen Pfeil und die Meter bis zur nächsten Station.</p>
+    <div class="topBar">
+      <h1>Einstellungen</h1>
+      <button class="btn sec" data-home>Zur Startseite</button>
+    </div>
+    <p class="lead">Stationen eintragen, auf „Fertig“ tippen, QR-Codes drucken und verstecken. Die Kinder tippen dann auf der Startseite auf „Let's fetz!“.</p>
   </header>
 
   <section class="panel">
@@ -147,7 +237,7 @@ textarea{resize:vertical;min-height:2.6rem}
     <ol class="howto">
       <li>In Google Maps lange auf den Ort tippen (bzw. Rechtsklick am Computer). Die Koordinaten oben antippen zum Kopieren und unten ins Feld einfügen. Punkt oder Komma als Dezimalzeichen geht beides.</li>
       <li>Optional über „+ Name / Hinweis“ einen Hinweis schreiben, der beim Suchen angezeigt wird („Sucht unter der Bank!“).</li>
-      <li>QR-Codes drucken. Den <b>Start</b>-Code bekommen die Kinder am Anfang. Der Code „bei Station 1“ wird an Station 1 versteckt, usw.</li>
+      <li>QR-Codes drucken. <b>„Start“</b> bekommen die Kinder am Anfang (oder er hängt am Startpunkt). <b>„Ziel 1“</b> wird an Station 1 versteckt, „Ziel 2“ an Station 2 usw.</li>
     </ol>
   </section>
 
@@ -168,8 +258,10 @@ textarea{resize:vertical;min-height:2.6rem}
     <p class="coordMsg ok" id="saveMsg" aria-live="polite"></p>
     <label>Schluss-Nachricht (wird am letzten Code angezeigt)
       <textarea id="finale" rows="2"></textarea></label>
-    <label>Adresse dieser App (steht im QR-Code)
-      <input id="baseUrl" type="url"></label>
+    <details><summary style="color:var(--muted);font-size:.9rem">Erweitert</summary>
+      <label style="margin-top:8px">Adresse dieser App (steht im QR-Code)
+        <input id="baseUrl" type="url"></label>
+    </details>
   </section>
 
   <div class="doneBar">
@@ -2506,132 +2598,6 @@ function bearingDeg(a, b) {
   return (toDeg(Math.atan2(y, x)) + 360) % 360;
 }
 
-/* ================= NAVIGATOR ================= */
-function runNavigator(first) {
-  $("nav").hidden = false;
-  let leg = null, pending = null;                 // aktuelle Etappe / gescannter nächster Code
-  let pos = null, heading = null, hasCompass = false, trendBase = null, shown = 0, started = false;
-  const arrow = $("arrow");
-
-  function readLeg(p) {
-    return { from: +p.get("s"), total: +p.get("n") || 0, hint: p.get("t") || "", radius: +p.get("r") || 15,
-      end: p.get("ende") === "1", target: { lat: parseFloat(p.get("lat")), lng: parseFloat(p.get("lng")) } };
-  }
-  function showLeg(p) {
-    leg = readLeg(p); pending = null; trendBase = null;
-    $("arrivedBox").hidden = true; $("nextBtn").hidden = true; $("trend").hidden = true; $("navErr").hidden = true;
-    if (leg.end) {
-      $("navTag").textContent = "Station " + leg.from + " von " + leg.total;
-      $("navTitle").textContent = "Geschafft! 🎉";
-      $("navHint").textContent = leg.hint || "Ihr habt alle Stationen gefunden!";
-      $("startBox").hidden = true; $("liveBox").hidden = true; $("camBtn").hidden = true;
-      return;
-    }
-    if (!isFinite(leg.target.lat) || !isFinite(leg.target.lng)) {
-      $("navTitle").textContent = "Dieser QR-Code ist kaputt";
-      $("startBox").hidden = true; return;
-    }
-    $("navTag").textContent = leg.from === 0 ? "Start" : "Station " + leg.from + " gefunden!";
-    $("navTitle").textContent = "Auf zu Station " + (leg.from + 1) + (leg.total ? " von " + leg.total : "");
-    $("navHint").textContent = leg.hint;
-    $("dist").textContent = "…";
-    if (started) { $("liveBox").hidden = false; $("camBtn").hidden = false; render(); }
-  }
-
-  function render() {
-    if (!pos || !leg || leg.end || pending) return;
-    const d = distanceM(pos, leg.target), brg = bearingDeg(pos, leg.target), to = leg.from + 1;
-    if (d <= leg.radius) {
-      $("dist").innerHTML = '<span class="arrived">Da!</span>';
-      $("navTitle").textContent = "Ihr seid bei Station " + to + "!";
-      $("navHint").textContent = (leg.hint ? leg.hint + " " : "") + "Sucht den QR-Code und tippt auf die Kamera!";
-    } else {
-      $("dist").innerHTML = Math.round(d) + "<small>m</small>";
-    }
-    if (trendBase === null) trendBase = d;
-    if (Math.abs(d - trendBase) >= 5) {
-      const warmer = d < trendBase; trendBase = d;
-      const t = $("trend"); t.hidden = false;
-      t.className = "chip " + (warmer ? "warm" : "cold");
-      t.textContent = warmer ? "Wärmer! 🔥" : "Kälter! ❄️";
-    }
-    const rot = hasCompass ? brg - heading : brg;
-    shown += ((rot - shown) % 360 + 540) % 360 - 180;
-    arrow.style.transform = "rotate(" + shown + "deg)";
-  }
-
-  function screenAngle() {
-    if (screen.orientation && typeof screen.orientation.angle === "number") return screen.orientation.angle;
-    return typeof window.orientation === "number" ? window.orientation : 0;
-  }
-  function onOrient(e) {
-    let h = null;
-    if (typeof e.webkitCompassHeading === "number" && e.webkitCompassHeading >= 0) h = e.webkitCompassHeading; // iOS
-    else if (e.absolute && typeof e.alpha === "number") h = 360 - e.alpha;                                       // Android
-    if (h === null) return;
-    h = (h + screenAngle()) % 360;
-    if (heading === null) heading = h;
-    else { const diff = ((h - heading + 540) % 360) - 180; heading = (heading + diff * 0.25 + 360) % 360; }
-    if (!hasCompass) { hasCompass = true; $("compassNote").hidden = true; $("northMark").hidden = true; }
-    render();
-  }
-
-  async function start() {
-    started = true;
-    $("startBox").hidden = true; $("liveBox").hidden = false; $("camBtn").hidden = false;
-    try {
-      if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
-        await DeviceOrientationEvent.requestPermission();
-      }
-    } catch (_) {}
-    window.addEventListener("deviceorientationabsolute", onOrient, true);
-    window.addEventListener("deviceorientation", onOrient, true);
-    setTimeout(() => { if (!hasCompass) { $("compassNote").hidden = false; $("northMark").hidden = false; render(); } }, 2500);
-    try { if (navigator.wakeLock) await navigator.wakeLock.request("screen"); } catch (_) {}
-    loadDecoder().catch(() => {});   // Scanner schon mal laden, solange Internet da ist
-    if (!navigator.geolocation) return showErr("Dieses Gerät kann keinen Standort liefern.");
-    navigator.geolocation.watchPosition(g => {
-      pos = { lat: g.coords.latitude, lng: g.coords.longitude };
-      const a = Math.round(g.coords.accuracy);
-      $("acc").textContent = "GPS ±" + a + " m";
-      $("acc").style.color = a > 30 ? "#b91c1c" : "";
-      render();
-    }, err => {
-      showErr(err.code === 1
-        ? "Standort wurde nicht erlaubt. Einstellungen › Datenschutz › Ortungsdienste › Safari-Websites › „Beim Verwenden“, dann Seite neu laden."
-        : "Standort nicht gefunden (" + err.message + "). Draußen ist es besser.");
-    }, { enableHighAccuracy: true, maximumAge: 1000, timeout: 30000 });
-  }
-  function showErr(m) { const e = $("navErr"); e.hidden = false; e.textContent = m; }
-
-  // ---- Gescannten Code prüfen ----
-  function onScanned(text) {
-    let p;
-    try { const u = new URL(text, location.href); p = new URLSearchParams(u.hash.slice(1)); } catch (_) { p = null; }
-    if (!p || !p.has("s")) return "Das ist kein Schnitzeljagd-Code.";
-    const s2 = +p.get("s"), want = leg.from + 1;
-    if (s2 !== want) return s2 <= leg.from ? "Diesen Code hattet ihr schon. Sucht den von Station " + want + "!" : "Das ist der Code von Station " + s2 + ". Ihr sucht Station " + want + "!";
-    pending = p;
-    $("liveBox").hidden = true; $("camBtn").hidden = true;
-    $("arrivedBox").hidden = false; $("nextBtn").hidden = false;
-    $("navTag").textContent = "Station " + want + (leg.total ? " von " + leg.total : "");
-    $("navTitle").textContent = "";
-    $("navHint").textContent = "";
-    return null;
-  }
-  $("camBtn").addEventListener("click", () => openScanner(onScanned));
-  $("nextBtn").addEventListener("click", () => {
-    if (!pending) return;
-    const p = pending;
-    history.replaceState(null, "", "#" + p.toString());
-    showLeg(p);
-    window.scrollTo(0, 0);
-  });
-
-  $("startBtn").addEventListener("click", start);
-  showLeg(first);
-}
-
 /* ---------- QR-Scanner: eingebauter BarcodeDetector, sonst jsQR (wird bei Bedarf geladen) ---------- */
 let decoderP = null;
 function loadDecoder() {
@@ -2665,10 +2631,11 @@ function jsqrDecode(c) {
   const r = jsQR(ctx.getImageData(0, 0, c.width, c.height).data, c.width, c.height, { inversionAttempts: "dontInvert" });
   return r ? r.data : null;
 }
-async function openScanner(onResult) {
+async function openScanner(onResult, title) {
   const box = $("scanner"), video = $("scanVideo"), msg = $("scanMsg");
   let stream = null, alive = true, lastMsgAt = 0;
-  msg.textContent = "QR-Code in den Rahmen halten";
+  const hello = title || "QR-Code in den Rahmen halten";
+  msg.textContent = hello;
   box.hidden = false;
   const close = () => { alive = false; if (stream) stream.getTracks().forEach(t => t.stop()); video.srcObject = null; box.hidden = true; };
   $("scanClose").onclick = close;
@@ -2809,7 +2776,7 @@ function renderSheet() {
   const st = state.stations, n = st.length, r = String(state.radius || 15);
   const ok = st.every(s => parseCoords(s.coords));
   $("qrNote").textContent = !n ? "Noch keine Stationen." : ok
-    ? n + 1 + " Codes. Jeder Code führt zur nächsten Station. Den Code „bei Station X“ dort verstecken."
+    ? n + 1 + " Codes: „Start“ für den Anfang, „Ziel 1“ an Station 1 verstecken, „Ziel 2“ an Station 2 usw."
     : "Bitte erst alle Koordinaten richtig eintragen (rot markiert).";
   if (!n || !ok) return;
   const cards = [];
@@ -2831,12 +2798,12 @@ function codeList() {
       const c = parseCoords(st[i].coords);
       params = { s: i, n, r, lat: c.lat.toFixed(6), lng: c.lng.toFixed(6) };
       if (st[i].hint) params.t = st[i].hint;
-      label = i === 0 ? "Start" : "Bei Station " + i + (st[i-1].name ? " · " + st[i-1].name : "");
-      sub = "führt zu Station " + (i + 1) + (st[i].name ? " · " + st[i].name : "");
+      label = i === 0 ? "Start" : "Ziel " + i;
+      sub = (i === 0 ? "für den Anfang" : "an Station " + i + (st[i-1].name ? " (" + st[i-1].name + ")" : "") + " verstecken") + " · führt zu Station " + (i + 1);
     } else {
       params = { s: n, n, ende: 1 }; if (state.finale) params.t = state.finale;
-      label = "Bei Station " + n + (st[n-1].name ? " · " + st[n-1].name : "");
-      sub = "Ziel: zeigt die Schluss-Nachricht";
+      label = "Ziel " + n;
+      sub = "an Station " + n + (st[n-1].name ? " (" + st[n-1].name + ")" : "") + " verstecken · letzte Station";
     }
     out.push({ label, sub, url: buildUrl(params) });
   }
@@ -2934,8 +2901,10 @@ function changed(rerenderRows) {
   clearTimeout(t); t = setTimeout(renderSheet, 250);
 }
 
+let editorReady = false;
 function runEditor() {
-  $("editor").hidden = false;
+  if (editorReady) { renderRows(); renderSheet(); return; }
+  editorReady = true;
   state = load();
   $("finale").value = state.finale || "";
   $("radius").value = state.radius || 15;
@@ -2998,8 +2967,212 @@ function runEditor() {
 }
 
 const params = new URLSearchParams(location.hash.slice(1));
-if (params.has("s")) runNavigator(params); else runEditor();
-window.addEventListener("hashchange", () => location.reload());
+/* ================= SPIEL ================= */
+const PLAY = "schnitzeljagd-spiel";
+const PIN = "2312";
+const SCREENS = ["home", "pin", "seek", "nav", "found", "goal", "editor"];
+function show(id) {
+  SCREENS.forEach(x => { $(x).hidden = x !== id; });
+  $("camBtn").hidden = id !== "nav" || !game.leg || game.leg.end;
+  window.scrollTo(0, 0);
+}
+const codeName = s => s === 0 ? "Start" : "Ziel " + s;
+
+const game = { leg: null, pending: null, expect: 0, sensors: false };
+let pos = null, accuracy = null, heading = null, hasCompass = false, trendBase = null, shown = 0, lastFix = 0;
+
+function saveGame(phase) {
+  try { localStorage.setItem(PLAY, JSON.stringify({ phase, leg: game.leg ? game.leg.raw : null, pending: game.pending ? game.pending.toString() : null })); } catch (_) {}
+}
+function clearGame() { try { localStorage.removeItem(PLAY); } catch (_) {} }
+function loadGame() { try { return JSON.parse(localStorage.getItem(PLAY)); } catch (_) { return null; } }
+
+function readLeg(p) {
+  return { raw: p.toString(), from: +p.get("s"), total: +p.get("n") || 0, hint: p.get("t") || "", radius: +p.get("r") || 15,
+    end: p.get("ende") === "1", target: { lat: parseFloat(p.get("lat")), lng: parseFloat(p.get("lng")) } };
+}
+
+/* --- Sensoren: einmal pro App-Start, immer aus einem Tipp heraus --- */
+async function startSensors() {
+  if (game.sensors) return; game.sensors = true;
+  try {
+    if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+      await DeviceOrientationEvent.requestPermission();
+    }
+  } catch (_) {}
+  window.addEventListener("deviceorientationabsolute", onOrient, true);
+  window.addEventListener("deviceorientation", onOrient, true);
+  setTimeout(() => { if (!hasCompass) { $("compassNote").hidden = false; $("northMark").hidden = false; render(); } }, 3000);
+  try { if (navigator.wakeLock) await navigator.wakeLock.request("screen"); } catch (_) {}
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && navigator.wakeLock) navigator.wakeLock.request("screen").catch(() => {}); });
+  loadDecoder().catch(() => {});
+  if (!navigator.geolocation) return navErr("Dieses Gerät kann keinen Standort liefern. Folgt dem Hinweis!");
+  navigator.geolocation.watchPosition(g => {
+    pos = { lat: g.coords.latitude, lng: g.coords.longitude }; accuracy = Math.round(g.coords.accuracy); lastFix = Date.now();
+    $("navErr").hidden = true;
+    render();
+  }, err => {
+    navErr(err.code === 1
+      ? "Standort ist nicht erlaubt. Einstellungen › Datenschutz › Ortungsdienste: einschalten und für Safari/Schnitzeljagd erlauben. Bis dahin: Folgt dem Hinweis!"
+      : "Kein Standort gefunden. Folgt dem Hinweis!");
+  }, { enableHighAccuracy: true, maximumAge: 1000, timeout: 30000 });
+  setInterval(render, 5000); // veraltete Ortung erkennen
+}
+function navErr(m) { const e = $("navErr"); e.hidden = false; e.textContent = m; }
+
+function screenAngle() {
+  if (screen.orientation && typeof screen.orientation.angle === "number") return screen.orientation.angle;
+  return typeof window.orientation === "number" ? window.orientation : 0;
+}
+function onOrient(e) {
+  let h = null;
+  if (typeof e.webkitCompassHeading === "number" && e.webkitCompassHeading >= 0) h = e.webkitCompassHeading; // iOS
+  else if (e.absolute && typeof e.alpha === "number") h = 360 - e.alpha;                                       // Android
+  if (h === null) return;
+  h = (h + screenAngle()) % 360;
+  if (heading === null) heading = h;
+  else { const diff = ((h - heading + 540) % 360) - 180; heading = (heading + diff * 0.25 + 360) % 360; }
+  if (!hasCompass) { hasCompass = true; $("compassNote").hidden = true; $("northMark").hidden = true; }
+  render();
+}
+
+/* --- Pfeil-Bildschirm --- */
+function goLeg(p) {
+  game.leg = readLeg(p); game.pending = null; trendBase = null;
+  const leg = game.leg;
+  if (!isFinite(leg.target.lat) || !isFinite(leg.target.lng)) { $("seekMsg").hidden = false; $("seekMsg").textContent = "Dieser QR-Code ist kaputt."; show("seek"); return; }
+  game.expect = leg.from + 1;
+  $("navTag").textContent = "Station " + (leg.from + 1) + (leg.total ? " von " + leg.total : "");
+  $("navTitle").textContent = "Auf zu Station " + (leg.from + 1) + "!";
+  $("navHint").textContent = leg.hint;
+  $("camLbl").textContent = codeName(game.expect);
+  $("dist").textContent = "…"; $("trend").hidden = true;
+  $("startBox").hidden = game.sensors; $("liveBox").hidden = !game.sensors;
+  saveGame("nav");
+  show("nav");
+  render();
+}
+function render() {
+  const leg = game.leg;
+  if (!leg || leg.end || $("nav").hidden || !game.sensors) return;
+  const weak = $("weakGps"), acc = $("acc");
+  if (!pos) { acc.textContent = "Suche Standort…"; weak.hidden = true; return; }
+  const stale = Date.now() - lastFix > 20000;
+  acc.textContent = "Ortung ±" + accuracy + " m";
+  acc.style.color = accuracy > 30 || stale ? "#b91c1c" : "";
+  const d = distanceM(pos, leg.target), brg = bearingDeg(pos, leg.target);
+  const fuzzy = accuracy > 35 || stale;
+  if (d <= leg.radius) {
+    $("dist").innerHTML = '<span class="arrived">Da!</span>';
+    $("navTitle").textContent = "Ihr seid da!";
+  } else if (fuzzy && d <= accuracy) {
+    $("dist").innerHTML = '<span class="arrived" style="font-size:.55em">Ganz nah!</span>';
+    $("navTitle").textContent = "Gleich geschafft!";
+  } else {
+    $("dist").innerHTML = (fuzzy ? "ca. " : "") + Math.round(d / (fuzzy ? 10 : 1)) * (fuzzy ? 10 : 1) + "<small>m</small>";
+    $("navTitle").textContent = "Auf zu Station " + (leg.from + 1) + "!";
+  }
+  weak.hidden = !fuzzy;
+  if (fuzzy) weak.textContent = stale
+    ? "Die Ortung hängt gerade. Lest den Hinweis und sucht „" + codeName(game.expect) + "“!"
+    : "Die Ortung ist ungenau (±" + accuracy + " m). Der Pfeil zeigt nur ungefähr. Lest den Hinweis!";
+  if (trendBase === null) trendBase = d;
+  if (!fuzzy && Math.abs(d - trendBase) >= 5) {
+    const warmer = d < trendBase; trendBase = d;
+    const t = $("trend"); t.hidden = false;
+    t.className = "chip " + (warmer ? "warm" : "cold");
+    t.textContent = warmer ? "Wärmer! 🔥" : "Kälter! ❄️";
+  }
+  const rot = hasCompass ? brg - heading : brg;
+  shown += ((rot - shown) % 360 + 540) % 360 - 180;
+  $("arrow").style.transform = "rotate(" + shown + "deg)";
+}
+
+/* --- Scannen --- */
+function checkCode(text) {
+  let p;
+  try { const u = new URL(text, location.href); p = new URLSearchParams(u.hash.slice(1)); } catch (_) { p = null; }
+  if (!p || !p.has("s")) return { problem: "Das ist kein Schnitzeljagd-Code." };
+  const s2 = +p.get("s"), want = game.expect;
+  if (s2 !== want) {
+    if (s2 < want) return { problem: "„" + codeName(s2) + "“ hattet ihr schon. Sucht „" + codeName(want) + "“!" };
+    return { problem: "Das ist „" + codeName(s2) + "“. Ihr sucht „" + codeName(want) + "“!" };
+  }
+  return { p };
+}
+function scanFor(onOk) {
+  openScanner(text => {
+    const r = checkCode(text);
+    if (r.problem) return r.problem;
+    setTimeout(() => onOk(r.p), 0);
+    return null;
+  }, "Such „" + codeName(game.expect) + "“");
+}
+$("seekScan").addEventListener("click", () => { startSensors(); scanFor(goLeg); });
+$("camBtn").addEventListener("click", () => scanFor(p => {
+  game.pending = p;
+  $("foundTag").textContent = codeName(+p.get("s")) + (game.leg && game.leg.total ? " von " + game.leg.total : "");
+  saveGame("found");
+  show("found");
+  if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+}));
+$("nextBtn").addEventListener("click", () => {
+  const p = game.pending; if (!p) return;
+  if (p.get("ende") === "1") {
+    game.leg = readLeg(p);
+    $("finaleTxt").textContent = p.get("t") || "Ihr habt alle Stationen gefunden!";
+    saveGame("finale");
+    show("goal");
+  } else { startSensors(); goLeg(p); }
+});
+$("startBtn").addEventListener("click", () => { startSensors().then(() => { $("startBox").hidden = true; $("liveBox").hidden = false; render(); }); $("startBox").hidden = true; $("liveBox").hidden = false; });
+
+/* --- Startseite --- */
+function goHome() {
+  const g = loadGame();
+  const rb = $("resumeBtn");
+  rb.hidden = !(g && g.leg && (g.phase === "nav" || g.phase === "found"));
+  if (!rb.hidden) { const l = readLeg(new URLSearchParams(g.leg)); rb.textContent = "Weiterspielen (Station " + (l.from + (g.phase === "found" ? 2 : 1)) + ")"; }
+  if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+  show("home");
+}
+$("goBtn").addEventListener("click", () => {
+  clearGame(); startSensors();
+  game.leg = null; game.pending = null; game.expect = 0;
+  $("seekSay").textContent = "Such den QR-Code „Start“!"; $("seekMsg").hidden = true;
+  show("seek");
+});
+$("resumeBtn").addEventListener("click", () => {
+  const g = loadGame(); if (!g || !g.leg) return goHome();
+  startSensors();
+  goLeg(new URLSearchParams(g.leg));
+  if (g.phase === "found" && g.pending) { game.pending = new URLSearchParams(g.pending); $("foundTag").textContent = codeName(+game.pending.get("s")); show("found"); }
+});
+document.querySelectorAll("[data-home]").forEach(b => b.addEventListener("click", goHome));
+
+/* --- PIN für Einstellungen --- */
+let pinBuf = "";
+function pinDots() { [...$("pinDots").children].forEach((d, i) => d.classList.toggle("on", i < pinBuf.length)); }
+$("setBtn").addEventListener("click", () => { pinBuf = ""; pinDots(); $("pinMsg").textContent = ""; show("pin"); });
+$("pad").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.k === "back") return goHome();
+  if (b.dataset.k === "del") { pinBuf = pinBuf.slice(0, -1); pinDots(); return; }
+  if (pinBuf.length >= 4) return;
+  pinBuf += b.textContent.trim(); pinDots(); $("pinMsg").textContent = "";
+  if (pinBuf.length === 4) {
+    if (pinBuf === PIN) { setTimeout(() => { runEditor(); show("editor"); }, 150); }
+    else { setTimeout(() => { pinBuf = ""; pinDots(); $("pinMsg").textContent = "Falsches Passwort"; }, 250); }
+  }
+});
+
+/* --- Start der App --- */
+if (params.has("s")) {
+  // Code wurde mit der normalen Kamera-App gescannt: direkt diese Etappe
+  if (params.get("ende") === "1") { $("finaleTxt").textContent = params.get("t") || "Ihr habt alle Stationen gefunden!"; show("goal"); }
+  else { game.sensors = false; goLeg(params); }
+} else goHome();
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
 </body>
 </html>
