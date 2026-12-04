@@ -155,6 +155,7 @@ textarea{resize:vertical;min-height:2.6rem}
     <div class="tools panelTitle" style="justify-content:space-between">
       <h2 style="font-size:1.3rem">QR-Codes</h2>
       <div class="tools">
+        <button class="btn sec" id="pdfBtn">Als PDF speichern</button>
         <button class="btn sec" id="printBtn">Drucken</button>
       </div>
     </div>
@@ -2694,6 +2695,18 @@ function renderSheet() {
     : "Bitte erst alle Koordinaten richtig eintragen (rot markiert).";
   if (!n || !ok) return;
   const cards = [];
+  for (const cd of codeList()) {
+    const card = el("div", { class: "qr" }, el("h3", {}, cd.label));
+    const holder = el("div"); holder.innerHTML = qrSvg(cd.url); card.append(holder);
+    card.append(el("p", {}, cd.sub));
+    card.append(el("p", {}, el("a", { href: cd.url, target: "_blank", rel: "noopener" }, "Testen")));
+    cards.push(card);
+  }
+  sheet.append(...cards);
+}
+
+function codeList() {
+  const st = state.stations, n = st.length, r = String(state.radius || 15), out = [];
   for (let i = 0; i <= n; i++) {
     let params, label, sub;
     if (i < n) {
@@ -2707,14 +2720,93 @@ function renderSheet() {
       label = "Bei Station " + n + (st[n-1].name ? " · " + st[n-1].name : "");
       sub = "Ziel: zeigt die Schluss-Nachricht";
     }
-    const url = buildUrl(params);
-    const card = el("div", { class: "qr" }, el("h3", {}, label));
-    const holder = el("div"); holder.innerHTML = qrSvg(url); card.append(holder);
-    card.append(el("p", {}, sub));
-    card.append(el("p", {}, el("a", { href: url, target: "_blank", rel: "noopener" }, "Testen")));
-    cards.push(card);
+    out.push({ label, sub, url: buildUrl(params) });
   }
-  sheet.append(...cards);
+  return out;
+}
+
+/* ---------- PDF ohne Zusatzbibliothek: A4, 6 Karten pro Seite, QR als Vektor ---------- */
+function pdfText(str) {
+  const map = { "–": 150, "—": 151, "„": 132, "“": 147, "”": 148, "‚": 130, "‘": 145, "’": 146, "€": 128, "…": 133 };
+  let o = "";
+  for (const ch of String(str)) {
+    let c = map[ch] !== undefined ? map[ch] : ch.codePointAt(0);
+    if (c > 255) continue;
+    const x = String.fromCharCode(c);
+    o += (x === "(" || x === ")" || x === "\\") ? "\\" + x : x;
+  }
+  return o;
+}
+function textW(str, size, bold) { // grobe Helvetica-Breite
+  let w = 0;
+  for (const ch of String(str)) w += /[il.,:;'|!·\s]/.test(ch) ? 0.28 : /[mwMW]/.test(ch) ? 0.85 : /[A-ZÄÖÜ]/.test(ch) ? 0.68 : /[ftjr]/.test(ch) ? 0.33 : 0.55;
+  return w * size * (bold ? 1.05 : 1);
+}
+function fitText(str, size, bold, maxW) {
+  let s2 = String(str);
+  while (s2.length > 3 && textW(s2, size, bold) > maxW) s2 = s2.slice(0, -2) + "…";
+  return s2;
+}
+function buildPdf(codes) {
+  const W = 595.28, H = 841.89, M = 28, G = 14, cols = 2, rows = 3;
+  const cw = (W - 2 * M - G) / cols, ch = (H - 2 * M - 2 * G) / rows;
+  const pages = [];
+  for (let i = 0; i < codes.length; i += cols * rows) pages.push(codes.slice(i, i + cols * rows));
+  const streams = pages.map(list => {
+    let c = "";
+    list.forEach((cd, k) => {
+      const x = M + (k % cols) * (cw + G), y = H - M - (Math.floor(k / cols) + 1) * ch - Math.floor(k / cols) * G;
+      c += "0.62 0.71 0.78 RG 1 w [5 4] 0 d " + x.toFixed(2) + " " + y.toFixed(2) + " " + cw.toFixed(2) + " " + ch.toFixed(2) + " re S [] 0 d\n";
+      const t = fitText(cd.label, 15, true, cw - 20);
+      c += "0.08 0.19 0.29 rg BT /F2 15 Tf " + (x + (cw - textW(t, 15, true)) / 2).toFixed(2) + " " + (y + ch - 28).toFixed(2) + " Td (" + pdfText(t) + ") Tj ET\n";
+      const qr = qrcode(0, "M"); qr.addData(cd.url); qr.make();
+      const n = qr.getModuleCount(), size = Math.min(cw - 40, ch - 80), cell = size / n;
+      const qx = x + (cw - size) / 2, qy = y + 38;
+      c += "0 0 0 rg\n";
+      for (let r = 0; r < n; r++) {
+        let run = -1;
+        for (let col = 0; col <= n; col++) {
+          const dark = col < n && qr.isDark(r, col);
+          if (dark && run < 0) run = col;
+          if (!dark && run >= 0) {
+            c += (qx + run * cell).toFixed(2) + " " + (qy + (n - 1 - r) * cell).toFixed(2) + " " + ((col - run) * cell + 0.05).toFixed(2) + " " + (cell + 0.05).toFixed(2) + " re\n";
+            run = -1;
+          }
+        }
+      }
+      c += "f\n";
+      const sb = fitText(cd.sub, 10, false, cw - 20);
+      c += "0.36 0.45 0.53 rg BT /F1 10 Tf " + (x + (cw - textW(sb, 10, false)) / 2).toFixed(2) + " " + (y + 18).toFixed(2) + " Td (" + pdfText(sb) + ") Tj ET\n";
+    });
+    return c;
+  });
+  // Objekte: 1 Katalog, 2 Seiten, 3/4 Schriften, dann je Seite: Seite + Inhalt
+  const objs = [];
+  const kids = pages.map((_, i) => (5 + 2 * i) + " 0 R").join(" ");
+  objs[1] = "<< /Type /Catalog /Pages 2 0 R >>";
+  objs[2] = "<< /Type /Pages /Kids [" + kids + "] /Count " + pages.length + " >>";
+  objs[3] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
+  objs[4] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>";
+  streams.forEach((c, i) => {
+    objs[5 + 2 * i] = "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + W + " " + H + "] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents " + (6 + 2 * i) + " 0 R >>";
+    objs[6 + 2 * i] = "<< /Length " + c.length + " >>\nstream\n" + c + "endstream";
+  });
+  let out = "%PDF-1.4\n%\xE2\xE3\xCF\xD3\n";
+  const offs = [];
+  for (let i = 1; i < objs.length; i++) { offs[i] = out.length; out += i + " 0 obj\n" + objs[i] + "\nendobj\n"; }
+  const xref = out.length;
+  out += "xref\n0 " + objs.length + "\n0000000000 65535 f \n";
+  for (let i = 1; i < objs.length; i++) out += String(offs[i]).padStart(10, "0") + " 00000 n \n";
+  out += "trailer\n<< /Size " + objs.length + " /Root 1 0 R >>\nstartxref\n" + xref + "\n%%EOF";
+  const bytes = new Uint8Array(out.length);
+  for (let i = 0; i < out.length; i++) bytes[i] = out.charCodeAt(i) & 255;
+  return new Blob([bytes], { type: "application/pdf" });
+}
+function downloadBlob(blob, name) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 }
 
 let t;
@@ -2743,6 +2835,10 @@ function runEditor() {
     state = fresh(); $("finale").value = ""; $("radius").value = 15; changed(true);
   });
   $("printBtn").addEventListener("click", () => window.print());
+  $("pdfBtn").addEventListener("click", () => {
+    if (!state.stations.every(st => parseCoords(st.coords))) return;
+    downloadBlob(buildPdf(codeList()), "schnitzeljagd-qr-codes.pdf");
+  });
   // Speichern: kleine JSON-Datei nur mit den Eingaben
   $("saveBtn").addEventListener("click", () => {
     const data = { v: 1, r: state.radius || 15, f: state.finale || "", s: state.stations.map(st => {
