@@ -1,5 +1,5 @@
 // Schnitzeljagd: erst Netz, bei Funkloch aus dem Speicher
-const CACHE = "schnitzeljagd-v1";
+const CACHE = "schnitzeljagd-v2";
 const FILES = ["./", "index.html", "jsqr.min.js", "manifest.json", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(self.clients.claim()); });

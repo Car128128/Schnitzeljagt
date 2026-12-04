@@ -59,6 +59,29 @@ input,textarea{-webkit-user-select:text;user-select:text}
 #liveBox{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%}
 .topBar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 @media (prefers-reduced-motion:reduce){.homeNeedle,.seekArt{animation:none}}
+.nw{white-space:nowrap}
+#nav{padding-bottom:calc(124px + env(safe-area-inset-bottom,0px))}
+/* Handy hochkant (z. B. Galaxy S25, 360 × 780) */
+@media (max-width:480px){
+  .screen{gap:14px;padding-block:16px}
+  #nav{padding-top:56px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));justify-content:flex-start}
+  #nav .big{font-size:1.7rem!important}
+  .hint{font-size:1.1rem;padding:10px 16px}
+  .dial{width:min(62vw,30vh)}
+  #nav{gap:10px}
+  #liveBox{gap:8px}
+  .dist{font-size:clamp(3.4rem,17vw,5rem)}
+  .camFab{position:static!important;align-self:flex-end;margin-top:auto;width:88px!important;height:88px!important;flex:none}
+  .camFab svg{width:38px;height:38px}
+  .err,.warnBox{font-size:.95rem}
+  .btn.huge{padding:18px 44px}
+  .pad{grid-template-columns:repeat(3,72px);gap:12px}
+  .pad button{width:72px;height:72px}
+  #editor h1{font-size:1.8rem}
+  .row{grid-template-columns:1.4rem 1fr;gap:6px}
+  .panel{padding:14px}
+}
+@media (max-height:700px){.dial{width:min(60vw,32vh)}.homeArt,.seekArt{width:min(40vw,26vh)}}
 .stationTag{font-family:var(--display);font-weight:600;font-size:1.2rem;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
 .hint{background:var(--card);border-radius:18px;padding:14px 20px;max-width:34rem;font-size:1.25rem;line-height:1.4;box-shadow:0 2px 0 var(--line)}
 .hint:empty{display:none}
@@ -161,7 +184,7 @@ textarea{resize:vertical;min-height:2.6rem}
     <circle cx="138" cy="138" r="34" fill="none" stroke="var(--arrow)" stroke-width="12"/>
     <path d="M162 162 L188 188" stroke="var(--arrow)" stroke-width="16" stroke-linecap="round"/>
   </svg>
-  <h2 class="say" id="seekSay">Such den QR-Code „Start“!</h2>
+  <h2 class="say" id="seekSay">Such den <span class="nw">QR-Code</span> <span class="nw">„Start“!</span></h2>
   <button class="btn huge" id="seekScan">Scannen</button>
   <p class="err" id="seekMsg" hidden></p>
 </section>
@@ -175,7 +198,7 @@ textarea{resize:vertical;min-height:2.6rem}
 
   <div id="startBox" hidden>
     <button class="btn huge" id="startBtn">Los geht's!</button>
-    <p class="lead" style="margin-top:12px">Das Gerät fragt gleich nach Standort und Bewegung. Bitte beides erlauben.</p>
+    <p class="lead" style="margin-top:12px">Das Handy fragt gleich nach Standort und Bewegung. Bitte beides erlauben.</p>
   </div>
 
   <div id="liveBox" hidden>
@@ -190,7 +213,7 @@ textarea{resize:vertical;min-height:2.6rem}
       <span class="chip" id="acc">Suche Standort…</span>
     </div>
     <p class="warnBox" id="weakGps" hidden></p>
-    <p class="err" id="compassNote" hidden>Kein Kompass: Der Pfeil zeigt die Richtung mit Norden oben. Gerät so drehen, dass „N“ nach Norden zeigt.</p>
+    <p class="err" id="compassNote" hidden>Kein Kompass: „N“ zeigt nach Norden.</p>
   </div>
   <p class="err" id="navErr" hidden></p>
   <button class="camFab" id="camBtn" hidden aria-label="QR-Code scannen">
@@ -3139,7 +3162,7 @@ function goHome() {
 $("goBtn").addEventListener("click", () => {
   clearGame(); startSensors();
   game.leg = null; game.pending = null; game.expect = 0;
-  $("seekSay").textContent = "Such den QR-Code „Start“!"; $("seekMsg").hidden = true;
+  $("seekSay").innerHTML = 'Such den <span class="nw">QR-Code</span> <span class="nw">„Start“!</span>'; $("seekMsg").hidden = true;
   show("seek");
 });
 $("resumeBtn").addEventListener("click", () => {
