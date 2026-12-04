@@ -3,3 +3,6 @@
 QR-Code scannen → Pfeil und Meter zur nächsten Station (GPS + Kompass, läuft im Browser).
 
 App: https://car128128.github.io/Schnitzeljagt/
+
+- `index.html`: verkleinerte App (wird online ausgeliefert)
+- `src/index.html`: lesbarer Quelltext
