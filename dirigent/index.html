@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; font-src 'self'">
+<meta name="referrer" content="no-referrer">
+<title>Flaschen-Dirigent</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dirigent">
+<meta name="theme-color" content="#14183a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+/* Keine externen Schriften oder Dienste: alles kommt von dieser Seite selbst. */
+:root{color-scheme:dark;--bg:#14183a;--panel:#232a66;--ink:#fff;--soft:#c7cbf2;--gold:#ffc21a;--d:100px}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:radial-gradient(120% 90% at 50% 10%,#2a3280,var(--bg) 60%,#0c0f2c);background-color:var(--bg);color:var(--ink);font:17px/1.3 ui-rounded,"SF Pro Rounded",system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.app{height:100%;display:flex;flex-direction:column;padding-top:max(10px,env(safe-area-inset-top,0px));padding-bottom:max(10px,env(safe-area-inset-bottom,0px));padding-left:max(2vw,12px,env(safe-area-inset-left,0px));padding-right:max(2vw,12px,env(safe-area-inset-right,0px))}
+.bar{flex:none;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+select,button{font:inherit;font-weight:800;font-size:16px;min-height:44px;border-radius:14px;border:2px solid rgba(255,255,255,.25);background:var(--panel);color:var(--ink);padding:4px 14px;cursor:pointer;white-space:nowrap}
+select{flex:0 1 330px}
+.bar .sp{flex:1}
+.tempo{display:flex;align-items:center;gap:8px;min-height:44px;padding:2px 12px;border-radius:14px;background:var(--panel);border:2px solid rgba(255,255,255,.25);font-weight:800;font-size:16px}
+.tempo input{width:clamp(90px,14vw,170px);accent-color:var(--gold)}
+.tempo span{min-width:2.2em;text-align:right;font-variant-numeric:tabular-nums}
+#play{min-width:7.5em}
+.dots{display:flex;justify-content:center;gap:.12em;font-size:.32em;line-height:1;margin-top:.1em;text-shadow:none}
+.dots b{width:.8em;height:.8em;border-radius:50%;border:.14em solid var(--gold);display:block}
+.dots b.hit{background:var(--gold)}
+.dots b.now{background:#fff;border-color:#fff;transform:scale(1.25)}
+.big{font-size:clamp(60px,18vmin,200px);line-height:1;color:var(--gold)}
+button.gold{background:var(--gold);color:#2a1b00;border-color:#ffd866}
+button:active{transform:translateY(2px)}
+button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.stage{flex:1 1 0;min-height:0;position:relative;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.row{display:flex;flex-wrap:wrap;width:calc(var(--cols,7)*var(--d)*1.5 - var(--d)*.5 + 2px);column-gap:calc(var(--d)*.5);row-gap:calc(var(--d)*1.05);justify-content:center;align-items:center;padding-top:calc(var(--d)*.95)}
+.kid{position:relative;width:var(--d);display:flex;flex-direction:column;align-items:center;opacity:.5;transition:opacity .3s,transform .35s cubic-bezier(.3,1.5,.5,1);transform-origin:50% 60%}
+.face{width:var(--d);height:var(--d);border-radius:50%;border:calc(var(--d)*.07) solid var(--c);background:var(--c) center/cover no-repeat;display:grid;place-items:center;font-weight:800;font-size:calc(var(--d)*.42);color:#1d1638;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.face.photo{color:transparent}
+.note{margin-top:calc(var(--d)*.06);font-weight:800;font-size:calc(var(--d)*.2);line-height:1;padding:.1em .45em;border-radius:99px;background:var(--c);color:#1d1638}
+.kid.on{opacity:1;transform:scale(1.45);z-index:2}
+.kid.on .face{box-shadow:0 0 0 calc(var(--d)*.05) #fff,0 0 calc(var(--d)*.5) var(--c)}
+.count{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:calc(var(--d)*.02);font-weight:800;font-size:calc(var(--d)*.6);line-height:1;color:var(--gold);text-shadow:0 3px 0 #8a5a00;white-space:nowrap}
+.count small{font-size:.5em}
+.msg{position:absolute;left:0;right:0;top:4%;text-align:center;font-weight:800;font-size:clamp(22px,4vmin,40px);pointer-events:none}
+.foot{flex:none;display:flex;justify-content:center;align-items:center;gap:14px;color:var(--soft);font-weight:600;font-size:16px}
+.prog{width:min(420px,50vw);height:10px;border-radius:9px;background:rgba(255,255,255,.15);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--gold);width:0;transition:width .3s}
+.overlay{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:rgba(5,7,25,.8);padding:16px}
+.dlg{background:#fff;color:#1d1638;border-radius:22px;padding:18px 20px;width:min(640px,100%);max-height:100%;overflow:auto}
+.dlg h2{margin:0 0 4px;font-size:26px;line-height:1.1}
+.dlg p{margin:0 0 14px;color:#4d4870;font-size:16px}
+.slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:12px}
+.slot{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;color:#1d1638;padding:0;min-height:0}
+.slot .face{--d:76px;box-shadow:none}
+.slot span{font-size:14px;font-weight:800}
+.dlg .btns{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}
+.dlg button{background:#efeafd;color:#1d1638;border-color:#c9c4e6}
+.dlg button.gold{background:var(--gold);border-color:#d99a00}
+.crop{position:relative;width:min(420px,100%,55vh);aspect-ratio:1;margin:0 auto;border-radius:18px;overflow:hidden;background:#111;touch-action:none;cursor:grab}
+.crop img{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;max-width:none}
+.crop .mask{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,transparent 0 39.5%,rgba(0,0,0,.62) 40%)}
+.crop .ring{position:absolute;inset:10%;border-radius:50%;border:4px dashed #fff;pointer-events:none}
+.zoom{display:flex;align-items:center;gap:10px;margin-top:12px;font-weight:800}
+.zoom input{flex:1;accent-color:#7a5cff}
+.warn{color:#b3261e;font-weight:700}
+.privacy{font-size:14px!important;color:#2e6b2e!important}
+@media (prefers-reduced-motion:reduce){.kid{transition:opacity .3s}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="bar">
+    <select id="song" aria-label="Lied auswählen"></select>
+    <button id="play" class="gold" type="button">▶ Start</button>
+    <label class="tempo">Tempo <input id="tempo" type="range" min="40" max="160" step="5" value="90" aria-label="Tempo in Schlägen pro Minute"><span id="bpm">90</span></label>
+    <button id="reset" type="button">↺ Von vorn</button>
+    <span class="sp"></span>
+    <button id="back" type="button" aria-label="Einen Schritt zurück">◀</button>
+    <button id="photosBtn" type="button">📷 Fotos</button>
+  </div>
+  <div class="stage" id="stage" role="button" tabindex="0" aria-label="Weiter">
+    <div class="msg" id="msg"></div>
+    <div class="row" id="row"></div>
+  </div>
+  <div class="foot"><div class="prog"><i id="bar"></i></div><span id="step"></span></div>
+</div>
+
+<div class="overlay" id="photos" hidden>
+  <div class="dlg">
+    <h2>Fotos der Kinder</h2>
+    <p>Tippe auf einen Kreis und mach ein Foto vom Kind mit dieser Flasche. Danach schiebst und zoomst du das Foto, bis der Kopf genau in den Kreis passt. So sind alle Köpfe gleich groß.</p>
+    <div class="slots" id="slots"></div>
+    <p class="warn" id="storeWarn" hidden>Fotos konnten auf diesem Gerät nicht gespeichert werden. Sie bleiben, bis die Seite neu geladen wird.</p>
+    <p class="privacy">🔒 Die Fotos bleiben nur auf diesem Gerät. Sie werden nirgendwohin hochgeladen.</p>
+    <div class="btns"><button type="button" id="photosAllDel">Alle Fotos löschen</button><button type="button" class="gold" id="photosOk">Fertig</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="cropper" hidden>
+  <div class="dlg">
+    <h2 id="cropTitle">Kopf in den Kreis</h2>
+    <p>Mit dem Finger verschieben, mit zwei Fingern oder dem Regler zoomen.</p>
+    <div class="crop" id="crop"><img id="cropImg" alt=""><div class="mask"></div><div class="ring"></div></div>
+    <label class="zoom">− <input type="range" id="zoom" min="1" max="4" step="0.01" value="1" aria-label="Zoom"> +</label>
+    <div class="btns"><button type="button" id="cropDel">Foto löschen</button><button type="button" id="cropNew">Neues Foto</button><button type="button" id="cropCancel">Abbrechen</button><button type="button" class="gold" id="cropOk">Übernehmen</button></div>
+  </div>
+</div>
+<input type="file" id="file" accept="image/*" hidden>
+
+<script>
+{
+const BOTTLES=[
+  {k:"C", label:"C", c:"#ff5a5f"},{k:"D", label:"D", c:"#ff9f1c"},{k:"E", label:"E", c:"#ffd60a"},
+  {k:"F", label:"F", c:"#5ed35e"},{k:"G", label:"G", c:"#2ec4d6"},{k:"A", label:"A", c:"#7c9cff"},
+  {k:"C5",label:"C'",c:"#c38bff"}
+];
+const BY=Object.fromEntries(BOTTLES.map((b,i)=>[b.k,i]));
+const SONGS=[
+  /* | = Phrasenende: der letzte Ton davor klingt doppelt so lang */
+  {name:"Morgen kommt der Weihnachtsmann",notes:"C C G G A A G | F F E E D D C | G G F F E E D | G G F F E E D | C C G G A A G | F F E E D D C"},
+  {name:"Lasst uns froh und munter sein",notes:"G G G A G F | E E E | F F F G F E | D D D | C D E F | G A G A G | C5 G G A G F | E D G | C5 G G A G F | E D C"}
+];
+const $=id=>document.getElementById(id);
+
+/* Fotos: nur auf diesem Gerät gespeichert (localStorage), nie hochgeladen */
+let photos=Array(7).fill(null);
+try{const s=JSON.parse(localStorage.getItem("dirigent-fotos")||"null");if(Array.isArray(s)&&s.length===7)photos=s.map(x=>typeof x==="string"&&x.startsWith("data:image/")?x:null)}catch(e){}
+function savePhotos(){try{localStorage.setItem("dirigent-fotos",JSON.stringify(photos));$("storeWarn").hidden=true}catch(e){$("storeWarn").hidden=false}}
+
+function face(i,el){
+  el.style.setProperty("--c",BOTTLES[i].c);
+  if(photos[i]){el.style.backgroundImage=`url("${photos[i]}")`;el.classList.add("photo")}
+  else{el.style.backgroundImage="";el.classList.remove("photo")}
+  el.textContent=BOTTLES[i].label;
+}
+
+/* Reihe */
+$("row").innerHTML=BOTTLES.map((b,i)=>`<div class="kid" data-i="${i}" style="--c:${b.c}"><div class="count" hidden></div><div class="face"></div><div class="note">${b.label}</div></div>`).join("");
+const kids=[...$("row").children];
+function paintFaces(){kids.forEach((k,i)=>face(i,k.querySelector(".face")))}
+
+/* Lied in Schritte: gleiche Töne hintereinander zusammenfassen */
+let song=0,steps=[],pos=-1;
+$("song").innerHTML=SONGS.map((s,i)=>`<option value="${i}">${s.name}</option>`).join("");
+function build(){
+  stop();steps=[];
+  const tok=(SONGS[song].notes+" |").trim().split(/\s+/);
+  tok.forEach((k,t)=>{
+    if(k==="|")return;
+    const i=BY[k],dur=tok[t+1]==="|"?2:1,last=steps[steps.length-1];
+    if(last&&last.i===i){last.n++;last.durs.push(dur)}else steps.push({i,n:1,durs:[dur]});
+  });
+  pos=-1;hit=-1;render();
+}
+function render(){
+  const cur=pos>=0&&pos<steps.length?steps[pos]:null;
+  kids.forEach((k,i)=>{
+    const on=cur&&cur.i===i,c=k.querySelector(".count");
+    k.classList.toggle("on",!!on);
+    if(on){
+      c.hidden=false;
+      let dots="";
+      if(cur.n>1){dots='<span class="dots">';for(let h=0;h<cur.n;h++)dots+=`<b class="${h<hit?"hit":h===hit?"now":""}"></b>`;dots+="</span>"}
+      c.innerHTML=cur.n+"<small>×</small>"+dots;
+    }else c.hidden=true;
+  });
+  if(countIn>0){kids.forEach(k=>k.style.opacity=1);$("msg").innerHTML=`<div class="big">${countIn}</div>`}
+  else if(pos<0){kids.forEach(k=>k.style.opacity=1);$("msg").textContent="Alle bereit? „Start“ drücken oder tippen."}
+  else if(pos>=steps.length){kids.forEach(k=>k.style.opacity=1);$("msg").textContent="🎉 Bravo! Das ganze Lied geschafft!"}
+  else{kids.forEach(k=>k.style.opacity="");$("msg").textContent=""}
+  const done=Math.max(0,Math.min(steps.length,pos));
+  $("bar").style.width=(100*done/steps.length)+"%";
+  $("step").textContent=pos>=0&&pos<steps.length?`${pos+1} / ${steps.length}`:"";
+}
+function go(p){pos=Math.max(-1,Math.min(steps.length,p));hit=-1;render()}
+
+/* Automatischer Ablauf im Liedtempo (1 Schlag = Viertel) */
+let hit=-1,timer=null,countIn=0;
+const beat=()=>60000/+$("tempo").value;
+function stop(){clearTimeout(timer);timer=null;countIn=0;$("play").textContent="▶ Start";render()}
+function tick(){
+  if(pos<0||hit+1>=steps[pos].n){pos++;hit=0}else hit++;
+  if(pos>=steps.length){stop();return}
+  render();
+  timer=setTimeout(tick,steps[pos].durs[hit]*beat());
+}
+function count(){
+  if(countIn>1){countIn--;render();timer=setTimeout(count,beat());return}
+  countIn=0;tick();
+}
+$("play").addEventListener("click",()=>{
+  if(timer){stop();return}
+  $("play").textContent="❚❚ Pause";
+  if(pos<0||pos>=steps.length){pos=-1;hit=-1;countIn=4;count()}
+  else{hit=Math.max(-1,hit-1);if(hit<0){pos--;hit=pos>=0?steps[pos].n-1:-1}tick()}
+});
+$("tempo").addEventListener("input",e=>{$("bpm").textContent=e.target.value});
+$("stage").addEventListener("click",()=>{if(timer)return;if(pos>=steps.length)go(-1);else go(pos+1)});
+$("stage").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("stage").click()}});
+document.addEventListener("keydown",e=>{if(!$("photos").hidden||!$("cropper").hidden)return;if(e.key==="ArrowRight"){stop();go(pos+1)}if(e.key==="ArrowLeft"){stop();go(pos-1)}});
+$("back").addEventListener("click",()=>{stop();go(pos-1)});
+$("reset").addEventListener("click",()=>{stop();go(-1)});
+$("song").addEventListener("change",e=>{song=+e.target.value;build()});
+
+/* Größe der Kreise an den Bildschirm anpassen */
+function fit(){
+  const st=$("stage"),W=st.clientWidth,H=st.clientHeight;
+  const cols=H>W*1.05?4:7,rows=Math.ceil(7/cols);
+  const d=Math.max(40,Math.min(W/(cols+(cols-1)*.5+.9),H/(rows*1.45+(rows-1)*1.05+1.2),260));
+  const r=document.documentElement.style;r.setProperty("--d",Math.floor(d)+"px");r.setProperty("--cols",cols);
+}
+let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(fit,60)});
+new ResizeObserver(fit).observe($("stage"));
+
+/* Foto-Dialog */
+function slots(){
+  $("slots").innerHTML=BOTTLES.map((b,i)=>`<button type="button" class="slot" data-i="${i}"><div class="face"></div><span>Flasche ${b.label}</span></button>`).join("");
+  [...$("slots").children].forEach((s,i)=>face(i,s.querySelector(".face")));
+}
+let editing=-1;
+$("photosBtn").addEventListener("click",()=>{stop();slots();$("photos").hidden=false});
+$("photosOk").addEventListener("click",()=>{$("photos").hidden=true;paintFaces()});
+$("photosAllDel").addEventListener("click",()=>{photos=Array(7).fill(null);try{localStorage.removeItem("dirigent-fotos")}catch(e){}slots();paintFaces()});
+$("slots").addEventListener("click",e=>{
+  const s=e.target.closest(".slot");if(!s)return;
+  editing=+s.dataset.i;
+  if(photos[editing]){openCrop(photos[editing])}else{$("file").value="";$("file").click()}
+});
+$("file").addEventListener("change",e=>{
+  const f=e.target.files&&e.target.files[0];if(!f||editing<0)return;
+  const r=new FileReader();r.onload=()=>openCrop(r.result);r.readAsDataURL(f);
+});
+
+/* Zuschneiden im Kreis */
+const crop=$("crop"),img=$("cropImg");
+let S=1,base=1,tx=0,ty=0,box=0;
+function apply(){
+  const w=img.naturalWidth*base*S,h=img.naturalHeight*base*S;
+  tx=Math.min(0,Math.max(box-w,tx));ty=Math.min(0,Math.max(box-h,ty));
+  img.style.transform=`translate(${tx}px,${ty}px) scale(${base*S})`;
+}
+function openCrop(src){
+  $("cropTitle").textContent=`Kopf in den Kreis (Flasche ${BOTTLES[editing].label})`;
+  $("cropDel").hidden=$("cropNew").hidden=!photos[editing];
+  $("cropper").hidden=false;
+  img.onload=()=>{
+    box=crop.clientWidth;base=box/Math.min(img.naturalWidth,img.naturalHeight);S=1;$("zoom").value=1;
+    tx=(box-img.naturalWidth*base)/2;ty=(box-img.naturalHeight*base)/2;apply();
+  };
+  img.src=src;
+}
+function zoomTo(ns,cx,cy){
+  ns=Math.max(1,Math.min(4,ns));
+  const k=ns/S;tx=cx-(cx-tx)*k;ty=cy-(cy-ty)*k;S=ns;$("zoom").value=S;apply();
+}
+$("zoom").addEventListener("input",e=>zoomTo(+e.target.value,box/2,box/2));
+const pts=new Map();let pinch=null;
+crop.addEventListener("pointerdown",e=>{crop.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),s:S}}});
+crop.addEventListener("pointermove",e=>{
+  if(!pts.has(e.pointerId))return;
+  const prev=pts.get(e.pointerId),now={x:e.clientX,y:e.clientY};pts.set(e.pointerId,now);
+  if(pts.size===2&&pinch){
+    const [a,b]=[...pts.values()],r=crop.getBoundingClientRect();
+    zoomTo(pinch.s*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d,(a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top);
+  }else if(pts.size===1){tx+=now.x-prev.x;ty+=now.y-prev.y;apply()}
+});
+const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null};
+crop.addEventListener("pointerup",up);crop.addEventListener("pointercancel",up);
+crop.addEventListener("wheel",e=>{e.preventDefault();const r=crop.getBoundingClientRect();zoomTo(S*(e.deltaY<0?1.08:1/1.08),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+$("cropOk").addEventListener("click",()=>{
+  /* Kreis = mittlere 80 % des Ausschnitts */
+  const out=280,cv=document.createElement("canvas");cv.width=cv.height=out;
+  const g=cv.getContext("2d"),sc=base*S,cut=box*.8,off=box*.1;
+  g.drawImage(img,(off-tx)/sc,(off-ty)/sc,cut/sc,cut/sc,0,0,out,out);
+  photos[editing]=cv.toDataURL("image/jpeg",.82);savePhotos();
+  $("cropper").hidden=true;slots();paintFaces();
+});
+$("cropNew").addEventListener("click",()=>{$("cropper").hidden=true;$("file").value="";$("file").click()});
+$("cropCancel").addEventListener("click",()=>{$("cropper").hidden=true});
+$("cropDel").addEventListener("click",()=>{photos[editing]=null;savePhotos();$("cropper").hidden=true;slots();paintFaces()});
+
+paintFaces();build();fit();
+}
+/* Offline-Betrieb: die App-Dateien werden auf dem iPad zwischengespeichert */
+if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
+</script>
+</body>
+</html>
