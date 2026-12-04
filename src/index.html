@@ -79,6 +79,9 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .err{color:#b91c1c;max-width:34rem}
 .camFab{position:fixed;right:calc(20px + env(safe-area-inset-right,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px));width:96px;height:96px;border-radius:50%;border:0;background:var(--ink);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 6px 18px rgba(20,48,74,.35);font-family:var(--display);font-weight:800;font-size:.95rem;line-height:1}
 .camFab svg{width:42px;height:42px}
+.camFab.treasure{background:var(--good)}
+.camFab.treasure svg{display:none}
+.camFab.treasure::before{content:"✓";font-size:40px;line-height:1}
 .arrivedBadge{width:min(55vw,40vh,300px);aspect-ratio:1;border-radius:50%;background:var(--good);color:#fff;display:grid;place-items:center;font-size:min(30vw,20vh,160px);font-weight:800;line-height:1}
 .arrivedTxt{font-size:clamp(2.6rem,10vw,4.5rem);color:var(--good);font-weight:800}
 #nextBtn{font-size:1.8rem;padding:18px 40px;margin-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
@@ -3012,9 +3015,23 @@ function saveGame(phase) {
 function clearGame() { try { localStorage.removeItem(PLAY); } catch (_) {} }
 function loadGame() { try { return JSON.parse(localStorage.getItem(PLAY)); } catch (_) { return null; } }
 
+// Feste Ziele, unabhängig von den Koordinaten im gedruckten Code (Wunsch 04.12.2026).
+// Schlüssel = Code: 0 = „Start“ (führt zu Station 1), 1 = „Ziel 1“ (führt zu Station 2) usw.
+const TARGET_OVERRIDE = {
+  0: { lat: 51.9541151, lng: 7.6702005 },
+  1: { lat: 51.9534768, lng: 7.6732444 },
+  2: { lat: 51.9534954, lng: 7.6760658 },
+  3: { lat: 51.9562838, lng: 7.6705763 },
+  4: { lat: 51.9573365, lng: 7.6706155 }   // Ziel 4 = letzter Code → letzter Weg zum Schatz (ohne weiteren QR-Code)
+};
 function readLeg(p) {
-  return { raw: p.toString(), from: +p.get("s"), total: +p.get("n") || 0, hint: p.get("t") || "", radius: +p.get("r") || 15,
-    end: p.get("ende") === "1", target: { lat: parseFloat(p.get("lat")), lng: parseFloat(p.get("lng")) } };
+  const from = +p.get("s"), o = TARGET_OVERRIDE[from];
+  const target = o ? { lat: o.lat, lng: o.lng } : { lat: parseFloat(p.get("lat")), lng: parseFloat(p.get("lng")) };
+  const end = p.get("ende") === "1";
+  const treasure = end && !!o;     // letzter Code hat noch ein Ziel: Weg zum Schatz
+  return { raw: p.toString(), from, total: +p.get("n") || 0, radius: +p.get("r") || 15,
+    hint: treasure ? "Folgt dem Pfeil zum Schatz!" : p.get("t") || "",
+    finaleTxt: p.get("t") || "", end: end && !treasure, treasure, target };
 }
 
 /* --- Sensoren: einmal pro App-Start, immer aus einem Tipp heraus --- */
@@ -3067,10 +3084,13 @@ function goLeg(p) {
   const leg = game.leg;
   if (!isFinite(leg.target.lat) || !isFinite(leg.target.lng)) { $("seekMsg").hidden = false; $("seekMsg").textContent = "Dieser QR-Code ist kaputt."; show("seek"); return; }
   game.expect = leg.from + 1;
-  $("navTag").textContent = "Station " + (leg.from + 1) + (leg.total ? " von " + leg.total : "");
-  $("navTitle").textContent = "Auf zu Station " + (leg.from + 1) + "!";
+  leg.title = leg.treasure ? "Auf zum Schatz!" : "Auf zu Station " + (leg.from + 1) + "!";
+  $("navTag").textContent = leg.treasure ? "Letzter Weg" : "Station " + (leg.from + 1) + (leg.total ? " von " + leg.total : "");
+  $("navTitle").textContent = leg.title;
   $("navHint").textContent = leg.hint;
-  $("camLbl").textContent = codeName(game.expect);
+  $("camLbl").textContent = leg.treasure ? "Gefunden" : codeName(game.expect);
+  $("camBtn").setAttribute("aria-label", leg.treasure ? "Schatz gefunden" : "QR-Code scannen");
+  $("camBtn").classList.toggle("treasure", !!leg.treasure);
   $("dist").textContent = "…"; $("trend").hidden = true;
   $("startBox").hidden = game.sensors; $("liveBox").hidden = !game.sensors;
   saveGame("nav");
@@ -3089,13 +3109,14 @@ function render() {
   const fuzzy = accuracy > 35 || stale;
   if (d <= leg.radius) {
     $("dist").innerHTML = '<span class="arrived">Da!</span>';
-    $("navTitle").textContent = "Ihr seid da!";
+    $("navTitle").textContent = leg.treasure ? "Hier ist der Schatz!" : "Ihr seid da!";
+    if (leg.treasure && !fuzzy) { showGoal(leg.finaleTxt); return; }
   } else if (fuzzy && d <= accuracy) {
     $("dist").innerHTML = '<span class="arrived" style="font-size:.55em">Ganz nah!</span>';
     $("navTitle").textContent = "Gleich geschafft!";
   } else {
     $("dist").innerHTML = (fuzzy ? "ca. " : "") + Math.round(d / (fuzzy ? 10 : 1)) * (fuzzy ? 10 : 1) + "<small>m</small>";
-    $("navTitle").textContent = "Auf zu Station " + (leg.from + 1) + "!";
+    $("navTitle").textContent = leg.title;
   }
   weak.hidden = !fuzzy;
   if (fuzzy) weak.textContent = stale
@@ -3134,7 +3155,13 @@ function scanFor(onOk) {
   }, "Such „" + codeName(game.expect) + "“");
 }
 $("seekScan").addEventListener("click", () => { startSensors(); scanFor(goLeg); });
-$("camBtn").addEventListener("click", () => scanFor(p => {
+function showGoal(txt) {
+  $("finaleTxt").textContent = txt || "Ihr habt alle Stationen gefunden!";
+  saveGame("finale");
+  show("goal");
+  if (navigator.vibrate) navigator.vibrate([200, 80, 200, 80, 300]);
+}
+$("camBtn").addEventListener("click", () => game.leg && game.leg.treasure ? showGoal(game.leg.finaleTxt) : scanFor(p => {
   game.pending = p;
   $("foundTag").textContent = codeName(+p.get("s")) + (game.leg && game.leg.total ? " von " + game.leg.total : "");
   saveGame("found");
@@ -3143,12 +3170,9 @@ $("camBtn").addEventListener("click", () => scanFor(p => {
 }));
 $("nextBtn").addEventListener("click", () => {
   const p = game.pending; if (!p) return;
-  if (p.get("ende") === "1") {
-    game.leg = readLeg(p);
-    $("finaleTxt").textContent = p.get("t") || "Ihr habt alle Stationen gefunden!";
-    saveGame("finale");
-    show("goal");
-  } else { startSensors(); goLeg(p); }
+  const next = readLeg(p);
+  if (next.end) { game.leg = next; showGoal(next.finaleTxt); }
+  else { startSensors(); goLeg(p); }
 });
 $("startBtn").addEventListener("click", () => { startSensors().then(() => { $("startBox").hidden = true; $("liveBox").hidden = false; render(); }); $("startBox").hidden = true; $("liveBox").hidden = false; });
 
@@ -3194,7 +3218,7 @@ $("pad").addEventListener("click", e => {
 /* --- Start der App --- */
 if (params.has("s")) {
   // Code wurde mit der normalen Kamera-App gescannt: direkt diese Etappe
-  if (params.get("ende") === "1") { $("finaleTxt").textContent = params.get("t") || "Ihr habt alle Stationen gefunden!"; show("goal"); }
+  if (readLeg(params).end) { $("finaleTxt").textContent = params.get("t") || "Ihr habt alle Stationen gefunden!"; show("goal"); }
   else { game.sensors = false; goLeg(params); }
 } else goHome();
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
