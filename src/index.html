@@ -264,7 +264,6 @@ textarea{resize:vertical;min-height:2.6rem}
     <h2 style="font-size:1.3rem">So geht's</h2>
     <ol class="howto">
       <li>In Google Maps lange auf den Ort tippen (bzw. Rechtsklick am Computer). Die Koordinaten oben antippen zum Kopieren und unten ins Feld einfügen. Punkt oder Komma als Dezimalzeichen geht beides.</li>
-      <li>Optional über „+ Name / Hinweis“ einen Hinweis schreiben, der beim Suchen angezeigt wird („Sucht unter der Bank!“).</li>
       <li>QR-Codes drucken. <b>„Start“</b> bekommen die Kinder am Anfang (oder er hängt am Startpunkt). <b>„Ziel 1“</b> wird an Station 1 versteckt, „Ziel 2“ an Station 2 usw.</li>
     </ol>
   </section>
@@ -2769,8 +2768,9 @@ function renderRows() {
     const nameLbl = el("label", {}, "Name (optional)", nameIn);
     const hintLbl = el("label", { class: "full" }, "Hinweis für die Kinder (optional)", hintIn);
     nameLbl.hidden = hintLbl.hidden = !extra;
+    if (!SHOW_HINTS) hintLbl.hidden = true;
     const tools = el("div", { class: "rowtools" });
-    if (!extra) tools.append(el("button", { onclick: () => { st.open = true; nameLbl.hidden = hintLbl.hidden = false; nameIn.focus(); tools.firstChild.remove(); } }, "+ Name / Hinweis"));
+    if (!extra) tools.append(el("button", { onclick: () => { st.open = true; nameLbl.hidden = false; hintLbl.hidden = !SHOW_HINTS; nameIn.focus(); tools.firstChild.remove(); } }, SHOW_HINTS ? "+ Name / Hinweis" : "+ Name"));
     if (c) tools.append(el("a", { href: "https://www.google.com/maps/search/?api=1&query=" + c.lat + "," + c.lng, target: "_blank", rel: "noopener" }, "In Google Maps prüfen"));
     if (i > 0) tools.append(el("button", { onclick: () => { [state.stations[i-1], state.stations[i]] = [state.stations[i], state.stations[i-1]]; changed(true); } }, "nach oben"));
     if (state.stations.length > 1) tools.append(el("button", { onclick: () => { state.stations.splice(i, 1); changed(true); } }, "löschen"));
@@ -3024,13 +3024,15 @@ const TARGET_OVERRIDE = {
   3: { lat: 51.9562838, lng: 7.6705763 },
   4: { lat: 51.9573365, lng: 7.6706155 }   // Ziel 4 = letzter Code → letzter Weg zum Schatz (ohne weiteren QR-Code)
 };
+// Suchhinweise der Stationen anzeigen? (Wunsch 04.12.2026: nein)
+const SHOW_HINTS = false;
 function readLeg(p) {
   const from = +p.get("s"), o = TARGET_OVERRIDE[from];
   const target = o ? { lat: o.lat, lng: o.lng } : { lat: parseFloat(p.get("lat")), lng: parseFloat(p.get("lng")) };
   const end = p.get("ende") === "1";
   const treasure = end && !!o;     // letzter Code hat noch ein Ziel: Weg zum Schatz
   return { raw: p.toString(), from, total: +p.get("n") || 0, radius: +p.get("r") || 15,
-    hint: treasure ? "Folgt dem Pfeil zum Schatz!" : p.get("t") || "",
+    hint: treasure ? "Folgt dem Pfeil zum Schatz!" : SHOW_HINTS ? p.get("t") || "" : "",
     finaleTxt: p.get("t") || "", end: end && !treasure, treasure, target };
 }
 
@@ -3048,15 +3050,15 @@ async function startSensors() {
   try { if (navigator.wakeLock) await navigator.wakeLock.request("screen"); } catch (_) {}
   document.addEventListener("visibilitychange", () => { if (!document.hidden && navigator.wakeLock) navigator.wakeLock.request("screen").catch(() => {}); });
   loadDecoder().catch(() => {});
-  if (!navigator.geolocation) return navErr("Dieses Gerät kann keinen Standort liefern. Folgt dem Hinweis!");
+  if (!navigator.geolocation) return navErr("Dieses Gerät kann keinen Standort liefern.");
   navigator.geolocation.watchPosition(g => {
     pos = { lat: g.coords.latitude, lng: g.coords.longitude }; accuracy = Math.round(g.coords.accuracy); lastFix = Date.now();
     $("navErr").hidden = true;
     render();
   }, err => {
     navErr(err.code === 1
-      ? "Standort ist nicht erlaubt. Einstellungen › Datenschutz › Ortungsdienste: einschalten und für Safari/Schnitzeljagd erlauben. Bis dahin: Folgt dem Hinweis!"
-      : "Kein Standort gefunden. Folgt dem Hinweis!");
+      ? "Standort ist nicht erlaubt. Einstellungen › Datenschutz › Ortungsdienste: einschalten und für Safari/Schnitzeljagd erlauben."
+      : "Kein Standort gefunden. Draußen klappt es besser.");
   }, { enableHighAccuracy: true, maximumAge: 1000, timeout: 30000 });
   setInterval(render, 5000); // veraltete Ortung erkennen
 }
@@ -3120,8 +3122,8 @@ function render() {
   }
   weak.hidden = !fuzzy;
   if (fuzzy) weak.textContent = stale
-    ? "Die Ortung hängt gerade. Lest den Hinweis und sucht „" + codeName(game.expect) + "“!"
-    : "Die Ortung ist ungenau (±" + accuracy + " m). Der Pfeil zeigt nur ungefähr. Lest den Hinweis!";
+    ? "Die Ortung hängt gerade. Schaut euch gut um und sucht „" + codeName(game.expect) + "“!"
+    : "Die Ortung ist ungenau (±" + accuracy + " m). Der Pfeil zeigt nur ungefähr. Schaut euch gut um!";
   if (trendBase === null) trendBase = d;
   if (!fuzzy && Math.abs(d - trendBase) >= 5) {
     const warmer = d < trendBase; trendBase = d;
