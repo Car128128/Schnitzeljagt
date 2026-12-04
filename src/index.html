@@ -22,6 +22,7 @@
 }
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
+@supports (height:100dvh){html,body{height:auto;min-height:100dvh}}
 body{background:var(--sky);color:var(--ink);font-family:var(--body);font-size:16px;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
   padding-block:env(safe-area-inset-top,0px) env(safe-area-inset-bottom,0px)}
@@ -35,7 +36,7 @@ button{font:inherit;cursor:pointer}
 /* ---------- Spiel-Bildschirme ---------- */
 html,body{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 input,textarea{-webkit-user-select:text;user-select:text}
-.screen{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;padding-block:24px;position:relative}
+.screen{min-height:100%;min-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;padding-block:24px;position:relative}
 .btn.huge{font-size:clamp(2rem,7vw,3rem);padding:20px 56px;box-shadow:0 8px 0 #c2410c;transition:transform .08s}
 .btn.huge:active{transform:translateY(5px);box-shadow:0 3px 0 #c2410c}
 .say{font-size:clamp(2rem,7vw,3.2rem);line-height:1.1;max-width:18ch}
@@ -61,27 +62,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 @media (prefers-reduced-motion:reduce){.homeNeedle,.seekArt{animation:none}}
 .nw{white-space:nowrap}
 #nav{padding-bottom:calc(124px + env(safe-area-inset-bottom,0px))}
-/* Handy hochkant (z. B. Galaxy S25, 360 × 780) */
-@media (max-width:480px){
-  .screen{gap:14px;padding-block:16px}
-  #nav{padding-top:56px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));justify-content:flex-start}
-  #nav .big{font-size:1.7rem!important}
-  .hint{font-size:1.1rem;padding:10px 16px}
-  .dial{width:min(62vw,30vh)}
-  #nav{gap:10px}
-  #liveBox{gap:8px}
-  .dist{font-size:clamp(3.4rem,17vw,5rem)}
-  .camFab{position:static!important;align-self:flex-end;margin-top:auto;width:88px!important;height:88px!important;flex:none}
-  .camFab svg{width:38px;height:38px}
-  .err,.warnBox{font-size:.95rem}
-  .btn.huge{padding:18px 44px}
-  .pad{grid-template-columns:repeat(3,72px);gap:12px}
-  .pad button{width:72px;height:72px}
-  #editor h1{font-size:1.8rem}
-  .row{grid-template-columns:1.4rem 1fr;gap:6px}
-  .panel{padding:14px}
-}
-@media (max-height:700px){.dial{width:min(60vw,32vh)}.homeArt,.seekArt{width:min(40vw,26vh)}}
+
 .stationTag{font-family:var(--display);font-weight:600;font-size:1.2rem;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
 .hint{background:var(--card);border-radius:18px;padding:14px 20px;max-width:34rem;font-size:1.25rem;line-height:1.4;box-shadow:0 2px 0 var(--line)}
 .hint:empty{display:none}
@@ -143,6 +124,27 @@ textarea{resize:vertical;min-height:2.6rem}
 }
 @media (max-width:560px){.fields{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.dial svg{transition:none}}
+/* Handy hochkant (z. B. Galaxy S25, 360 × 780) */
+@media (max-width:480px){
+  .screen{gap:14px;padding-block:16px}
+  #nav{padding-top:56px;padding-bottom:calc(130px + env(safe-area-inset-bottom,0px));justify-content:flex-start}
+  #nav .big{font-size:1.7rem!important}
+  .hint{font-size:1.1rem;padding:10px 16px}
+  .dial{width:min(62vw,30vh);width:min(62vw,28dvh)}
+  #nav{gap:10px}
+  #liveBox{gap:8px}
+  .dist{font-size:clamp(3.4rem,17vw,5rem)}
+  .camFab{position:fixed;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(32px + env(safe-area-inset-bottom,0px));width:88px;height:88px}
+  .camFab svg{width:38px;height:38px}
+  .err,.warnBox{font-size:.95rem}
+  .btn.huge{padding:18px 44px}
+  .pad{grid-template-columns:repeat(3,72px);gap:12px}
+  .pad button{width:72px;height:72px}
+  #editor h1{font-size:1.8rem}
+  .row{grid-template-columns:1.4rem 1fr;gap:6px}
+  .panel{padding:14px}
+}
+@media (max-height:700px){.dial{width:min(60vw,32vh);width:min(60vw,28dvh)}.homeArt,.seekArt{width:min(40vw,26vh)}}
 </style>
 </head>
 <body>
