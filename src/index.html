@@ -243,11 +243,39 @@ input[type=range]{flex:1;accent-color:var(--blue)}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;background:color-mix(in srgb,var(--label) 88%,transparent);color:var(--bg);
   padding:10px 18px;border-radius:999px;font-weight:600;font-size:.92rem;box-shadow:0 8px 24px rgba(0,0,0,.25);animation:rise .25s ease;max-width:90vw;text-align:center}
 
+/* Fertig-Leiste + Gespeichert */
+#editor{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+.saveState{display:inline-flex;align-items:center;gap:6px;margin:0 4px 8px;color:var(--green);font-size:.88rem;font-weight:600}
+.saveState::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--green)}
+.doneBar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;gap:10px;justify-content:center;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));
+  background:color-mix(in srgb,var(--bg) 84%,transparent);-webkit-backdrop-filter:saturate(1.8) blur(20px);backdrop-filter:saturate(1.8) blur(20px);border-top:.5px solid rgba(127,127,140,.25)}
+.doneBar .btn{flex:1;max-width:300px;padding:15px 18px;font-size:1.08rem}
+.btn.go{background:var(--blue);color:#fff;box-shadow:0 8px 20px color-mix(in srgb,var(--blue) 35%,transparent)}
+body:not([data-mode="settings"]) .doneBar{display:none}
+.savedHud{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:rgba(0,0,0,.18);animation:fade .2s ease}
+.savedHud[hidden]{display:none}
+.savedHud>div{background:color-mix(in srgb,var(--card) 92%,transparent);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);border-radius:22px;padding:26px 30px;text-align:center;min-width:220px;max-width:84vw;box-shadow:0 20px 50px rgba(0,0,0,.25);animation:hudPop .35s cubic-bezier(.2,1.4,.4,1)}
+.savedHud .ck{width:64px;height:64px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;margin:0 auto 12px}
+.savedHud b{display:block;font:800 1.25rem/1.25 var(--round)}
+.savedHud span{display:block;color:var(--label2);font-size:.92rem;margin-top:4px}
+@keyframes fade{from{opacity:0}}
+@keyframes hudPop{from{transform:scale(.7);opacity:0}}
+.mapCard{isolation:isolate}
+/* QR-Ansicht */
+.qrView{position:fixed;inset:0;z-index:70;overflow:auto;background:var(--bg);padding:0 16px calc(24px + env(safe-area-inset-bottom,0px))}
+.qrView[hidden]{display:none}
+.qrView .inner{max-width:900px;margin:0 auto}
+.qrBar{display:flex;flex-wrap:wrap;gap:10px;margin:10px 4px 6px}
+.qrBar .btn{flex:1 1 140px;padding:13px 14px}
+.qrHint{color:var(--label2);font-size:.88rem;margin:4px 4px 0}
 @media print{
-  body{background:#fff}
-  body>*:not(#editor),#editor>*:not(#qrGroup),#qrGroup>*:not(.group),#qrGroup .group>*:not(#sheet){display:none!important}
-  #qrGroup,#qrGroup .group,#sheet{display:grid!important}
-  .sheet{grid-template-columns:repeat(2,1fr)}
+  @page{margin:12mm}
+  body{background:#fff!important}
+  body>*:not(#qrView){display:none!important}
+  #qrView{position:static;overflow:visible;padding:0;background:#fff}
+  #qrView .navbar,#qrView .largeTitle,.qrBar,.qrHint,.qr a{display:none!important}
+  .sheet{grid-template-columns:repeat(2,1fr);padding:0;gap:10mm}
+  .qr svg{max-width:62mm}
 }
 @media (max-width:480px){
   .screen{gap:14px;padding-block:14px}
@@ -396,6 +424,7 @@ input[type=range]{flex:1;accent-color:var(--blue)}
   </div>
   <h1 class="largeTitle">Einstellungen</h1>
   <p class="lead" id="sumLead"></p>
+  <div class="saveState" id="saveState">Wird automatisch gespeichert</div>
 
   <div class="gTitle">Karte</div>
   <div class="mapCard">
@@ -448,12 +477,8 @@ input[type=range]{flex:1;accent-color:var(--blue)}
   <p class="gFoot">Fußweg braucht Internet (z. B. Handy-Hotspot). Ohne Verbindung zeigt der Pfeil die Luftlinie.</p>
 
   <div class="gTitle">QR-Codes</div>
-  <div id="qrGroup">
-    <div class="group">
-      <div class="cell tap"><button class="rowBtn" id="qrBtn">QR-Codes anzeigen</button></div>
-      <div class="cell" id="qrActs" hidden><div class="acts"><button class="btn small" id="pdfBtn">Als PDF speichern</button><button class="btn small" id="printBtn">Drucken</button></div></div>
-      <div class="sheet" id="sheet" hidden></div>
-    </div>
+  <div class="group">
+    <div class="cell tap"><button class="rowBtn" id="qrBtn">QR-Codes anzeigen, speichern, drucken</button></div>
   </div>
   <p class="gFoot" id="qrNote">Deine schon gedruckten Codes funktionieren weiter: Die App nimmt immer die Punkte von hier, solange die Anzahl der Stationen gleich bleibt.</p>
 
@@ -468,6 +493,24 @@ input[type=range]{flex:1;accent-color:var(--blue)}
   </details>
 </div>
 
+<div class="doneBar" id="doneBar">
+  <button class="btn" id="qrBarBtn">▦ QR-Codes</button>
+  <button class="btn go" id="doneBtn">Fertig</button>
+</div>
+<div class="qrView" id="qrView" hidden>
+  <div class="inner">
+    <div class="navbar"><button class="btn plain" id="qrBack">‹ Einstellungen</button><button class="btn plain" id="qrDone">Fertig</button></div>
+    <h1 class="largeTitle">QR-Codes</h1>
+    <div class="qrBar">
+      <button class="btn go" id="printBtn">Drucken</button>
+      <button class="btn" id="pdfBtn">Als PDF speichern</button>
+      <button class="btn" id="shareBtn" hidden>Teilen</button>
+    </div>
+    <p class="qrHint" id="qrHint"></p>
+    <div class="sheet" id="sheet"></div>
+  </div>
+</div>
+<div class="savedHud" id="savedHud" hidden><div><div class="ck"><svg width="34" height="34" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div><b>Schnitzeljagd gespeichert</b><span id="savedSub"></span></div></div>
 <div class="toast" id="toast" hidden></div>
 <script>/* qrcode-generator 1.4.4 (MIT, Kazuhiko Arase) */
 //---------------------------------------------------------------------
@@ -2933,7 +2976,11 @@ function load() {
   return normalize(s);
 }
 let state = load();
-function save() { store.set(KEY, state); }
+function save() {
+  store.set(KEY, state);
+  const ss = document.getElementById("saveState");
+  if (ss && document.body.dataset.mode === "settings") ss.textContent = "Gespeichert um " + new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) + " Uhr";
+}
 save();
 const stCoords = i => state.stations[i] ? parseCoords(state.stations[i].coords) : null;
 const tCoords = () => state.treasure.on ? parseCoords(state.treasure.coords) : null;
@@ -3238,7 +3285,19 @@ function showGoal() {
 }
 
 /* --- Startseite --- */
+function finishEditor() {
+  const n = state.stations.length, missing = state.stations.filter(st => !parseCoords(st.coords)).length;
+  save();
+  $("savedSub").textContent = !n ? "Noch keine Stationen gesetzt" : missing ? missing + (missing === 1 ? " Station hat" : " Stationen haben") + " noch keine Koordinaten"
+    : n + (n === 1 ? " Station" : " Stationen") + (tCoords() ? " + Schatz" : "") + " · bereit zum Spielen";
+  const h = $("savedHud"); h.hidden = false;
+  if (state.sound) try { chime("found"); } catch (_) {}
+  if (navigator.vibrate) navigator.vibrate(30);
+  clearTimeout(finishEditor.t);
+  finishEditor.t = setTimeout(() => { h.hidden = true; goHome(); }, 1600);
+}
 function goHome() {
+  $("qrView").hidden = true;
   game.test = false;
   const g = store.get(PLAY), rb = $("resumeBtn");
   rb.hidden = !(g && (g.phase === "nav" || g.phase === "found"));
@@ -3288,7 +3347,7 @@ function runEditor() {
 function changed(what) {
   save();
   if (what !== "quiet") { renderList(what === "keepOpen"); drawMap(); }
-  if (!$("sheet").hidden) renderSheet();
+  if (!$("qrView").hidden) renderSheet();
   updateSummary();
 }
 function fillSettings() {
@@ -3649,15 +3708,29 @@ function bindEditor() {
   $("walkOn").addEventListener("change", () => { state.walk = $("walkOn").checked; changed("quiet"); drawMap(); });
   $("soundOn").addEventListener("change", () => { state.sound = $("soundOn").checked; save(); if (state.sound) chime("found"); });
   $("radius").addEventListener("input", () => { state.radius = +$("radius").value; $("radiusVal").textContent = state.radius + " m"; save(); });
-  $("baseUrl").addEventListener("change", () => { store.set(KEY + "-base", $("baseUrl").value); if (!$("sheet").hidden) renderSheet(); });
-  $("qrBtn").addEventListener("click", () => {
-    const open = $("sheet").hidden;
-    if (open && !allValid()) return;
-    $("sheet").hidden = $("qrActs").hidden = !open; $("qrBtn").textContent = open ? "QR-Codes ausblenden" : "QR-Codes anzeigen";
-    if (open) renderSheet();
-  });
+  $("baseUrl").addEventListener("change", () => { store.set(KEY + "-base", $("baseUrl").value); if (!$("qrView").hidden) renderSheet(); });
+  const openQr = () => {
+    if (!allValid()) return;
+    save(); renderSheet();
+    const n = codeList().length;
+    $("qrHint").textContent = n + " Codes · „Start“ kommt an den Anfang, jedes „Ziel“ wird an der Station davor versteckt.";
+    $("qrView").hidden = false; $("qrView").scrollTop = 0;
+  };
+  const closeQr = () => { $("qrView").hidden = true; };
+  $("qrBtn").addEventListener("click", openQr);
+  $("qrBarBtn").addEventListener("click", openQr);
+  $("qrBack").addEventListener("click", closeQr);
+  $("qrDone").addEventListener("click", () => { closeQr(); finishEditor(); });
+  $("doneBtn").addEventListener("click", finishEditor);
   $("printBtn").addEventListener("click", () => window.print());
-  $("pdfBtn").addEventListener("click", () => { if (allValid()) downloadBlob(buildPdf(codeList()), "schnitzeljagd-qr-codes.pdf"); });
+  const pdfName = "schnitzeljagd-qr-codes.pdf";
+  $("pdfBtn").addEventListener("click", () => { if (allValid()) { downloadBlob(buildPdf(codeList()), pdfName); toast("PDF gespeichert (Downloads)"); } });
+  try { $("shareBtn").hidden = !(navigator.canShare && navigator.canShare({ files: [new File(["x"], "a.pdf", { type: "application/pdf" })] })); } catch (_) {}
+  $("shareBtn").addEventListener("click", async () => {
+    if (!allValid()) return;
+    const f = new File([buildPdf(codeList())], pdfName, { type: "application/pdf" });
+    try { await navigator.share({ files: [f], title: "Schnitzeljagd QR-Codes" }); } catch (_) {}
+  });
   $("testBtn").addEventListener("click", () => { if (!allValid()) return; game.test = true; game.startedAt = Date.now(); game.walked = 0; game.expect = 0; show("seek"); toast("Probelauf: Spielstand wird nicht gespeichert"); });
   $("saveBtn").addEventListener("click", () => {
     const data = { v: 3, r: state.radius, f: state.finale, w: state.walk, t: state.treasure.on ? state.treasure.coords : "",
